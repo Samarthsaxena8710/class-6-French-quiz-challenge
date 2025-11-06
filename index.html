@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>French Language Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f9ff;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3 {
+      text-align: center;
+      color: #1a237e;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #1a237e;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #000051;
+    }
+    .question {
+      margin: 15px 0;
+      padding: 10px;
+      background-color: #f0f4ff;
+      border-radius: 5px;
+    }
+    .hidden {
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #e8eaf6;
+    }
+    .correct {
+      color: green;
+    }
+    .incorrect {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>French Language Quiz</h1>
+    <p>For Class 6 Students - Test your French vocabulary and phrases!</p>
+
+    <!-- Student Info Form -->
+    <div id="studentFormSection">
+      <h2>French Language Quiz</h2>
+      <p>Welcome to the French Language Quiz for Class 6 students! This interactive quiz will test your knowledge of basic French vocabulary, greetings, and common phrases. Complete all 40 questions to see your results and learn from your mistakes.</p>
+      <h3>Student Information</h3>
+      <div class="form-group">
+        <label for="studentName">Name:</label>
+        <input type="text" id="studentName" required />
+      </div>
+      <div class="form-group">
+        <label for="studentClass">Class:</label>
+        <select id="studentClass" required>
+          <option value="">Select Class</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="studentSection">Section:</label>
+        <input type="text" id="studentSection" required maxlength="2" />
+      </div>
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Section -->
+    <div id="quizSection" class="hidden">
+      <h2>Quiz Time!</h2>
+      <div id="quizContainer"></div>
+      <button onclick="submitQuiz()">Submit Quiz</button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="hidden">
+      <h2>Quiz Results</h2>
+      <p><strong>Student:</strong> <span id="resultName"></span></p>
+      <p><strong>Class:</strong> <span id="resultClass"></span></p>
+      <p><strong>Section:</strong> <span id="resultSection"></span></p>
+      <p><strong>Score:</strong> <span id="scoreDisplay"></span></p>
+
+      <h3>Review Your Answers</h3>
+      <table id="answersTable">
+        <thead>
+          <tr>
+            <th>Q</th>
+            <th>Question</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h3>Quiz Results History</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    // 40 French Questions (Class 6 Level)
+    const quizData = [
+      { question: "Bonjour means:", options: ["Goodbye", "Hello", "Thank you", "Please"], correct: 1 },
+      { question: "Au revoir means:", options: ["Hello", "Good night", "Goodbye", "Good morning"], correct: 2 },
+      { question: "Merci means:", options: ["Sorry", "Thank you", "Yes", "No"], correct: 1 },
+      { question: "S'il vous plaît means:", options: ["Thank you", "Excuse me", "Please", "You're welcome"], correct: 2 },
+      { question: "Oui means:", options: ["No", "Maybe", "Yes", "Hello"], correct: 2 },
+      { question: "Non means:", options: ["Yes", "No", "Good", "Bad"], correct: 1 },
+      { question: "Comment t'appelles-tu?", options: ["How are you?", "What is your name?", "Where are you?", "How old are you?"], correct: 1 },
+      { question: "Je m'appelle means:", options: ["My name is", "I am fine", "I live in", "I like"], correct: 0 },
+      { question: "Ça va?", options: ["What's this?", "How are you?", "Where is it?", "Who is that?"], correct: 1 },
+      { question: "Je vais bien means:", options: ["I am hungry", "I am fine", "I am tired", "I am happy"], correct: 1 },
+      { question: "Le chat means:", options: ["The dog", "The bird", "The cat", "The fish"], correct: 2 },
+      { question: "Le chien means:", options: ["The horse", "The cat", "The dog", "The cow"], correct: 2 },
+      { question: "La maison means:", options: ["The house", "The school", "The car", "The tree"], correct: 0 },
+      { question: "L'école means:", options: ["The park", "The school", "The shop", "The home"], correct: 1 },
+      { question: "Le livre means:", options: ["The pen", "The book", "The bag", "The desk"], correct: 1 },
+      { question: "Le stylo means:", options: ["The pencil", "The ruler", "The eraser", "The pen"], correct: 3 },
+      { question: "La pomme means:", options: ["The banana", "The orange", "The apple", "The grape"], correct: 2 },
+      { question: "Le lait means:", options: ["Water", "Juice", "Milk", "Tea"], correct: 2 },
+      { question: "Je t'aime means:", options: ["I like you", "I love you", "I miss you", "I need you"], correct: 1 },
+      { question: "Bonsoir means:", options: ["Good morning", "Good afternoon", "Good evening", "Good night"], correct: 2 },
+      { question: "Bonne nuit means:", options: ["Good evening", "Good night", "Goodbye", "Good luck"], correct: 1 },
+      { question: "Combien d'années as-tu?", options: ["How are you?", "What is your name?", "How old are you?", "Where do you live?"], correct: 2 },
+      { question: "J'ai douze ans means:", options: ["I am 10 years old", "I am 11 years old", "I am 12 years old", "I am 13 years old"], correct: 2 },
+      { question: "Le frère means:", options: ["The sister", "The father", "The brother", "The mother"], correct: 2 },
+      { question: "La sœur means:", options: ["The brother", "The sister", "The cousin", "The friend"], correct: 1 },
+      { question: "Le père means:", options: ["The father", "The mother", "The uncle", "The son"], correct: 0 },
+      { question: "La mère means:", options: ["The aunt", "The mother", "The grandmother", "The daughter"], correct: 1 },
+      { question: "Le garçon means:", options: ["The girl", "The boy", "The man", "The child"], correct: 1 },
+      { question: "La fille means:", options: ["The woman", "The baby", "The girl", "The teacher"], correct: 2 },
+      { question: "Le crayon means:", options: ["The pen", "The pencil", "The marker", "The notebook"], correct: 1 },
+      { question: "La chaise means:", options: ["The table", "The chair", "The door", "The window"], correct: 1 },
+      { question: "La porte means:", options: ["The wall", "The roof", "The door", "The floor"], correct: 2 },
+      { question: "Le jardin means:", options: ["The garden", "The park", "The forest", "The field"], correct: 0 },
+      { question: "Le soleil means:", options: ["The moon", "The star", "The sun", "The cloud"], correct: 2 },
+      { question: "La lune means:", options: ["The sun", "The planet", "The sky", "The moon"], correct: 3 },
+      { question: "Le pain means:", options: ["The cheese", "The butter", "The bread", "The egg"], correct: 2 },
+      { question: "Le fromage means:", options: ["The milk", "The cheese", "The yogurt", "The meat"], correct: 1 },
+      { question: "L'eau means:", options: ["Juice", "Wine", "Milk", "Water"], correct: 3 },
+      { question: "Le matin means:", options: ["The night", "The morning", "The evening", "The afternoon"], correct: 1 },
+      { question: "Le soir means:", options: ["The morning", "The afternoon", "The evening", "The night"], correct: 2 }
+    ];
+
+    let studentInfo = {};
+    let shuffledQuestions = [];
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz() {
+      const name = document.getElementById('studentName').value.trim();
+      const cls = document.getElementById('studentClass').value;
+      const sec = document.getElementById('studentSection').value.trim().toUpperCase();
+
+      if (!name || !cls || !sec) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      studentInfo = { name, class: cls, section: sec };
+      shuffledQuestions = shuffle(quizData).slice(0, 40); // Ensure exactly 40
+      renderQuiz();
+      document.getElementById('studentFormSection').classList.add('hidden');
+      document.getElementById('quizSection').classList.remove('hidden');
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      shuffledQuestions.forEach((q, i) => {
+        const options = shuffle([...q.options]);
+        const correctIndex = options.indexOf(q.options[q.correct]);
+
+        let html = `<div class="question"><strong>Q${i + 1}: ${q.question}</strong><br>`;
+        options.forEach((opt, idx) => {
+          html += `<label><input type="radio" name="q${i}" value="${idx}" required> ${opt}</label><br>`;
+        });
+        html += `<input type="hidden" id="correct-${i}" value="${correctIndex}">`;
+        html += `</div>`;
+        container.innerHTML += html;
+      });
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      const results = [];
+
+      shuffledQuestions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const correctIndex = parseInt(document.getElementById(`correct-${i}`).value);
+        const selectedIdx = selected ? parseInt(selected.value) : -1;
+        const isCorrect = selectedIdx === correctIndex;
+        if (isCorrect) score++;
+
+        const options = shuffle([...q.options]);
+        const yourAnswer = selected ? options[selectedIdx] : "[Not answered]";
+        results.push({
+          question: q.question,
+          yourAnswer,
+          correctAnswer: q.options[q.correct],
+          isCorrect
+        });
+      });
+
+      // Save to history (keyed by student)
+      const historyKey = `${studentInfo.name}-${studentInfo.class}-${studentInfo.section}`;
+      let allHistory = JSON.parse(localStorage.getItem('quizHistory') || '{}');
+      if (!allHistory[historyKey]) allHistory[historyKey] = [];
+      allHistory[historyKey].push({
+        date: new Date().toLocaleString(),
+        score: score,
+        total: 40
+      });
+      localStorage.setItem('quizHistory', JSON.stringify(allHistory));
+
+      showResults(score, results, allHistory[historyKey]);
+    }
+
+    function showResults(score, results, history) {
+      document.getElementById('resultName').textContent = studentInfo.name;
+      document.getElementById('resultClass').textContent = studentInfo.class;
+      document.getElementById('resultSection').textContent = studentInfo.section;
+      document.getElementById('scoreDisplay').textContent = `${score} / 40`;
+
+      const tbody = document.querySelector('#answersTable tbody');
+      tbody.innerHTML = results.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.question}</td>
+          <td>${r.yourAnswer}</td>
+          <td>${r.correctAnswer}</td>
+          <td class="${r.isCorrect ? 'correct' : 'incorrect'}">${r.isCorrect ? '✔' : '✘'}</td>
+        </tr>
+      `).join('');
+
+      const historyDiv = document.getElementById('historyList');
+      if (history && history.length > 0) {
+        historyDiv.innerHTML = '<ul>' + history.map(h =>
+          `<li>${h.date} – Score: ${h.score}/${h.total}</li>`
+        ).join('') + '</ul>';
+      } else {
+        historyDiv.innerHTML = '<p>No previous attempts.</p>';
+      }
+
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
